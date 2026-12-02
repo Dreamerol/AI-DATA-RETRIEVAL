@@ -5,7 +5,7 @@
 
 
 
-<h1 align="center">⚛️ 𝗔𝗜 𝗦𝗧𝗨𝗗𝗜𝗢 → 𝗔𝗜 DATA RETRIEVAL</h1>   
+<h1 align="center">⚛️ 𝗔𝗜 𝗦𝗧𝗨𝗗𝗜𝗢 → 𝗔𝗜 𝗗𝗔𝗧𝗔 𝗥𝗘𝗧𝗥𝗜𝗘𝗩𝗔𝗟</h1>   
 
 
 
