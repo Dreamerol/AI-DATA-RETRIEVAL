@@ -208,7 +208,7 @@ alt="Mihaela Koseva (Михаела Косева) • Sofia University (Софи
 
 
 
-# 🧠 AI-DATA-RETRIEVAL
+# ⚛️ AI-DATA-RETRIEVAL
 
 ### Exploring Artificial Intelligence, Machine Learning, Deep Learning & Data Retrieval
 
@@ -216,7 +216,7 @@ A hands-on collection of algorithm implementations, mathematical concepts, and e
 
 ---
 
-## ⚛️ About The Project
+## 🧠 About The Project
 
 This repository explores fundamental concepts and practical implementations across **Artificial Intelligence, Machine Learning, Deep Learning, and Data Retrieval**.
 
