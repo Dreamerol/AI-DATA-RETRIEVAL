@@ -216,7 +216,7 @@ A hands-on collection of algorithm implementations, mathematical concepts, and e
 
 ---
 
-## 🚀 About The Project
+## ⚛️ About The Project
 
 This repository explores fundamental concepts and practical implementations across **Artificial Intelligence, Machine Learning, Deep Learning, and Data Retrieval**.
 
