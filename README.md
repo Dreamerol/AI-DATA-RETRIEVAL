@@ -169,6 +169,11 @@ alt="Mihaela Koseva (Михаела Косева) • Sofia University (Софи
 
 
 
+<div align="left">
+<div align="left">
+<div align="left">
+
+
 
 
 
@@ -271,12 +276,15 @@ Build a deeper understanding of intelligent systems by exploring the algorithms,
 
 
 
-
-
-
 ---
 
 
+
+</div>
+
+</div>
+
+</div>
 
 
 
