@@ -208,7 +208,7 @@ alt="Mihaela Koseva (Михаела Косева) • Sofia University (Софи
 
 
 
-# ⚛️ AI DATA RETRIEVAL
+# ⚛️ 𝗔𝗜 𝗗𝗔𝗧𝗔 𝗥𝗘𝗧𝗥𝗜𝗘𝗩𝗔𝗟 𝗔𝗟𝗚𝗢𝗥𝗜𝗧𝗛𝗠𝗦
 
 ### Exploring Artificial Intelligence, Machine Learning, Deep Learning & Data Retrieval
 
