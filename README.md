@@ -184,7 +184,12 @@ alt="Mihaela Koseva (Михаела Косева) • Sofia University (Софи
 
 A hands-on collection of algorithm implementations, mathematical concepts, and experiments focused on understanding how intelligent systems process, represent, analyze, and learn from data.
 
----
+
+
+
+<br>
+
+
 
 ## 🧠 About The Project
 
@@ -194,7 +199,11 @@ The focus is on understanding algorithms from the ground up — exploring their 
 
 From transforming textual data into numerical representations to implementing clustering and classification algorithms, this project builds a foundation for understanding modern intelligent systems.
 
----
+
+
+
+<br>
+
 
 ## 📚 Topics & Implementations
 
@@ -218,6 +227,13 @@ Exploring unsupervised learning and techniques for transforming textual informat
 - 📄 Document vector construction
 - 📚 Corpus embedding generation
 
+
+
+
+<br>
+
+
+
 ### 🔹 02. Classification & Optimization
 
 Implementing classification algorithms and understanding the mathematical foundations behind model training.
@@ -240,7 +256,12 @@ Implementing classification algorithms and understanding the mathematical founda
 - 📉 Training and test loss tracking
 
 
----
+
+
+
+<br>
+
+
 
 
 ## 🛠️ Technologies & Tools
@@ -250,7 +271,12 @@ Implementing classification algorithms and understanding the mathematical founda
 | 🐍 Python | Core programming language |
 | 🔢 NumPy | Numerical computing and vectorized operations |
 
----
+
+
+
+<br>
+
+
 
 ## 🎯 Learning Objectives
 
@@ -262,7 +288,11 @@ Implementing classification algorithms and understanding the mathematical founda
 - 📐 Derive and implement loss functions and analytical gradients.
 - 🚀 Develop a foundation for more advanced AI and Deep Learning concepts.
 
----
+
+
+
+<br>
+
 
 ## 📂 Repository Organization
 
@@ -271,7 +301,10 @@ The repository is organized into separate branches, each covering specific exerc
 Implementations are developed progressively, with an emphasis on understanding the underlying logic rather than relying exclusively on pre-built machine learning libraries.
 
 
----
+
+
+<br>
+
 
 
 ## 🌱 Project Status
@@ -280,7 +313,12 @@ Implementations are developed progressively, with an emphasis on understanding t
 
 New algorithms, implementations, experiments, and topics will be added progressively as the project evolves.
 
----
+
+
+
+<br>
+
+
 
 ### 💡 The Goal
 
