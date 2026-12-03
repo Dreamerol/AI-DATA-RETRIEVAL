@@ -299,7 +299,7 @@ the mathematical foundations behind model training.
 ## 📂 Repository Organization
 
 The repository is organized into separate branches, each covering specific exercises, algorithms, and machine learning concepts. 
-mplementations are developed progressively, with an emphasis on understanding the underlying logic rather than relying <br>
+Implementations are developed progressively, with an emphasis on understanding the underlying logic rather than relying <br>
 exclusively on pre-built machine learning libraries.
 
 
