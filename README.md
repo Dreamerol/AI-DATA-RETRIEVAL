@@ -280,8 +280,6 @@ Build a deeper understanding of intelligent systems by exploring the algorithms,
 
 <br>
 
-<br>
-
 
 
 
