@@ -194,6 +194,8 @@ The focus is on understanding algorithms from the ground up — exploring their 
 
 From transforming textual data into numerical representations to implementing clustering and classification algorithms, this project builds a foundation for understanding modern intelligent systems.
 
+---
+
 ## 📚 Topics & Implementations
 
 ### 🔹 01. Clustering & Document Representation
@@ -237,12 +239,18 @@ Implementing classification algorithms and understanding the mathematical founda
 - 🔄 Iterative optimization
 - 📉 Training and test loss tracking
 
+
+---
+
+
 ## 🛠️ Technologies & Tools
 
 | Technology | Purpose |
 |---|---|
 | 🐍 Python | Core programming language |
 | 🔢 NumPy | Numerical computing and vectorized operations |
+
+---
 
 ## 🎯 Learning Objectives
 
@@ -254,11 +262,17 @@ Implementing classification algorithms and understanding the mathematical founda
 - 📐 Derive and implement loss functions and analytical gradients.
 - 🚀 Develop a foundation for more advanced AI and Deep Learning concepts.
 
+---
+
 ## 📂 Repository Organization
 
 The repository is organized into separate branches, each covering specific exercises, algorithms, and machine learning concepts.
 
 Implementations are developed progressively, with an emphasis on understanding the underlying logic rather than relying exclusively on pre-built machine learning libraries.
+
+
+---
+
 
 ## 🌱 Project Status
 
@@ -273,7 +287,6 @@ New algorithms, implementations, experiments, and topics will be added progressi
 Build a deeper understanding of intelligent systems by exploring the algorithms, mathematics, and computational techniques that make them work.
 
 **Built with 🐍 Python & 🔢 NumPy.**
-
 
 
 ---
