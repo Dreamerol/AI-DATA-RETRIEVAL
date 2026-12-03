@@ -209,7 +209,8 @@ From transforming textual data into numerical representations to implementing cl
 
 ### 🔹 01. Clustering & Document Representation
 
-Exploring unsupervised learning and techniques for transforming textual information into numerical vector representations.
+Exploring unsupervised learning and techniques for transforming <br>
+textual information into numerical vector representations.
 
 **K-Means Clustering**
 - 🎯 Random centroid initialization
