@@ -237,7 +237,8 @@ textual information into numerical vector representations.
 
 ### 🔹 02. Classification & Optimization
 
-Implementing classification algorithms and understanding the mathematical foundations behind model training.
+Implementing classification algorithms and understanding <br>
+the mathematical foundations behind model training.
 
 **Binary Classification**
 - 📈 Logistic Regression
