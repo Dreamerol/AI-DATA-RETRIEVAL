@@ -298,7 +298,9 @@ the mathematical foundations behind model training.
 
 ## 📂 Repository Organization
 
-The repository is organized into separate branches, each covering specific exercises, algorithms, and machine learning concepts. Implementations are developed progressively, with an emphasis on understanding the underlying logic rather than relying exclusively on pre-built machine learning libraries.
+The repository is organized into separate branches, each covering specific exercises, algorithms, and machine learning concepts. 
+mplementations are developed progressively, with an emphasis on understanding the underlying logic rather than relying <br>
+exclusively on pre-built machine learning libraries.
 
 
 
@@ -311,7 +313,8 @@ The repository is organized into separate branches, each covering specific exerc
 
 **Work in Progress**
 
-New algorithms, implementations, experiments, and topics will be added progressively as the project evolves.
+New algorithms, implementations, experiments, and topics will be <br>
+added progressively as the project evolves.
 
 
 
@@ -322,7 +325,8 @@ New algorithms, implementations, experiments, and topics will be added progressi
 
 ### 💡 The Goal
 
-Build a deeper understanding of intelligent systems by exploring the algorithms, mathematics, and computational techniques that make them work.
+Build a deeper understanding of intelligent systems by exploring the algorithms, <br>
+mathematics, and computational techniques that make them work.
 
 **Built with 🐍 Python & 🔢 NumPy.**
 
