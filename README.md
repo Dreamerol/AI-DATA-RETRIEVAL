@@ -359,14 +359,14 @@ mathematics, and computational techniques that make them work.
 
 
 
-<h2 align="center">⭐ Explore repos & star what you find interesting</h2>
 
-
+<h2 align="center">⭐ Explore repositories & star your favorites</h2>
 
 
 <div align="center">
 
-<p style="font-size:11px; line-height:1.8; letter-spacing:0.2px;">
+
+<p style="font-size:10px; line-height:1.8; letter-spacing:0.2px;">
 
 Mihaela Koseva (Михаела Косева) • Sofia University • SMG (СМГ) • Sofia • AI Engineer • Applied AI • Applied Machine Learning • Software Engineer • LLMs (Large Language Models) • RAG (Retrieval-Augmented Generation) • NLP (Natural Language Processing) • Information Retrieval • Vector Embeddings • Semantic Search • Deep Learning • Neural Networks • Model Optimization • Computer Vision • Image Processing • OpenCV • Object Detection • Data Science • Python • C++ • Java • SQL • PyTorch • TensorFlow • Scikit-learn • Pandas • NumPy • ETL • Data Modeling • Data Systems & APIs • MLOps • Git • GitHub: Dreamerol • github.com/Dreamerol
 
