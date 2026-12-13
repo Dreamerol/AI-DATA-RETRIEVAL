@@ -355,11 +355,6 @@ mathematics, and computational techniques that make them work.
 
 
 
-
-
-
-
-
 <h2 align="center">⭐ Explore repositories & star your favorites</h2>
 
 
@@ -382,6 +377,9 @@ Mihaela Koseva (Михаела Косева) • Sofia University • SMG (СМ�
 </p>
 
 </div>
+
+
+
 
 
 
