@@ -3,7 +3,7 @@ import sys
 from nltk.corpus import PlaintextCorpusReader
 import numpy as np
 
-corpus_root = '.\JOURNALISM.BG'
+corpus_root = './JOURNALISM.BG'
 nltk.data.path.append(corpus_root)
 myCorpus = PlaintextCorpusReader(corpus_root, '.*\\.txt')
 fileNames = myCorpus.fileids()
@@ -103,8 +103,8 @@ def union(list_one, list_two):
             l_one += 1
             l_two += 1
         elif list_one[l_one] < list_two[l_two]:
-            l_one += 1
             answer.append(list_one[l_one])
+            l_one += 1
         else:
             answer.append(list_two[l_two])
             l_two += 1
@@ -114,24 +114,6 @@ def union(list_one, list_two):
         l_one += 1
     while l_two < len(list_two):
             answer.append(list_two[l_two])
-            l_two += 1
-    return answer
-
-def union(list_one, list_two):
-    l_one = 0
-    l_two = 0
-    answer = []
-
-    while l_one < len(list_one) or l_two < len(list_two):
-        if list_one[l_one] == list_two[l_two]:
-            l_one += 1
-            l_two += 1
-            answer.append(list_one[l_one]) 
-
-        elif list_one[l_one] < list_two[l_two] :
-            l_one += 1
-            answer.append(list_one[l_one]) 
-        else:
             l_two += 1
     return answer
 
@@ -209,4 +191,6 @@ def findDocsPreffix(preffixes, trie, dictionary):
     return intersectLists(items)
 
 dictionaryTrie = Trie()
+for term in dictionary:
+    dictionaryTrie.addWord(term)
 result = findDocsPreffix(['култур', 'обмен', 'теат'], dictionaryTrie, dictionary)

@@ -1,3 +1,4 @@
+import math
 
 def selectFeaturesByFrequency(V, count):
     if count > len(V): count = len(V)
@@ -32,7 +33,7 @@ def selectFeaturesByMI(Nc, V, count):
             so the words that gives us the most information whether they are from a given class -  for example the word football gives us way more information
             than the word [the] so the bits after the N give us - the first bit whether the word is in the doc and the seocnd bit tells us whether the doc is from
             the given class - se we get the weights of the four different combinations and then get log of the prob P[T=1,C=1]/P[C=1].P[T=1] ,so if the class and the
-            word have zero connection dependency than P[T=1,C=1] = P[C=1].P[T=1] ->log of zero is zero nad then this wouldn't affect the MI where T, C are the bits for
+            word have zero connection dependency than P[T=1,C=1] = P[C=1].P[T=1] ->log of one is zero and then this wouldn't affect the MI where T, C are the bits for
             word in doc or doc in class - P[T=bit and C=bit] =Nbitbit/Nall / P[C=bit] = Nallbit/Nall . P[T=bit] = Nbitall/Nall these are the probs for T=bit,C=bit
             '''
             MI = (N11/N__) * math.log((N__ * N11)/(N_1* N1_)) \
@@ -60,7 +61,7 @@ def createIndex(myCorpus, fileNames):
         text = myCorpus.words(fileName)
         for token in text:
             if not token.isalpha(): continue
-            term = token.islower()
+            term = token.lower()
             if term in dictionary:
                 (postings, tf) = dictionary[term]
                 if postings[-1] < docID:

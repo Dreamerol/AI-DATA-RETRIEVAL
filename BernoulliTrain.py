@@ -62,7 +62,7 @@ def applyBernoulliNB_slow(prior, condProb, text, features = None ):
     return answer
  # for each word we calculate the probability that it isn't in the text and then if we find it we add the logp -log[1 - p] = log[p/[1 - p]]
 def calcInitialProb(condProb):
-    classesCount = len(list(condProb.values()[0]))
+    classesCount = len(list(condProb.values())[0])
     initialProb = [0.0] * classesCount
     for t in condProb:
         for c in range(classesCount):
@@ -114,19 +114,22 @@ def trainMultinomialNB(train):
                 V[term][c] += 1
     Nc = [len(classList) for classList in train]
     prior = [Nc[c] / N for c in range(classesCount)]
+    # Tc - the number of all the words in the class, not the number of its documents
+    Tc = [sum(V[t][c] for t in V) for c in range(classesCount)]
     condProb = {}
     for t in V:
-        condProb[t] = [(V[t][c] + 1) / (Nc[c] + len(V)) for c in range(classesCount)] 
+        condProb[t] = [(V[t][c] + 1) / (Tc[c] + len(V)) for c in range(classesCount)]
     return condProb, prior, V
 
-def applyMultinomialNB_faster(prior, condProb, text, initialProb ):
+# only the words that are in the text count here, so there is no initialProb for the absent words
+def applyMultinomialNB(prior, condProb, text):
     terms = [ token.lower() for token in text if token.isalpha()]
     for c in range(len(prior)):
-        score = math.log(prior[c]) + initialProb[c]
+        score = math.log(prior[c])
         for t in terms:
             
             if t not in condProb: continue
-            score += math.log(condProb[t][c] / (1.0 - condProb[t][c])) 
+            score += math.log(condProb[t][c])
             
         if c == 0 or score > maxScore:
             maxScore = score
@@ -138,7 +141,7 @@ def testClassifier(test, gamma):
     L = [len(c) for c in test]
     i = 0
     classesCount = len(test)
-    confusionMatrix = [[0] * classesCount for _ in classesCount ]
+    confusionMatrix = [[0] * classesCount for _ in range(classesCount)]
     for c in range(classesCount):
         for text in test[c]:
             i += 1
@@ -158,7 +161,7 @@ def testClassifier(test, gamma):
             recall.append(confusionMatrix[c][c] /L[c]) # right predicted classes/ all real classes
             Fscore.append(2.0 *precision[c] * recall[c] / (precision[c] + recall[c]))
     P = sum(L[c] * precision[c]/sum(L) for c in range(classesCount)) # we sum all the precisions multiplied by a weight - the probability of thhe class class_i_num_docs/all_docs
-    P = sum(L[c] * recall[c]/sum(L) for c in range(classesCount))
+    R = sum(L[c] * recall[c]/sum(L) for c in range(classesCount))
     F_one = 2*R*P/(P + R)
     return confusionMatrix, precision, recall, P, R, F_one
 

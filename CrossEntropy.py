@@ -18,7 +18,7 @@ def gradCrossEntropyS(X, Y, w, b):
     return dw, db
 
 def softmaxV(x):
-    e = np.exp(u)
+    e = np.exp(x)
     return e /np.sum(e)
 
 def softmaxM(x):
@@ -38,8 +38,8 @@ def gradCrossEntropy(X,Y,W,b):
     v = -v
     v[np.arange(N), Y] += 1
     db = -np.mean(v, axis=0)
-    dW = -(1/N)*np.dot(X.trasnpose(), v)
-    return db, dW
+    dW = -(1/N)*np.dot(X.transpose(), v)
+    return dW, db
 
 def gradientDescent(X,Y, tX, tY, w0, b0, crossEntropy, gradCrossEntropy, alpha=1.4):
     epoch = 0
