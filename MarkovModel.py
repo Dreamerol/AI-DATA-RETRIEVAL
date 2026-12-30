@@ -1,9 +1,11 @@
+import math
 
 class MarkovModel:
     def __init__(self, corpus, K,dictionarLimit = 10000, startToken ='<START>', endToken = '<END>', unkToken = '<UNK>'):
         self.K = K
         self.endToken = endToken
         self.startToken = startToken
+        self.unkToken = unkToken
         self.kgrams = {}
         self.extractMonograms(corpus, dictionarLimit)
         for k in range(2,K+1):
@@ -19,7 +21,7 @@ class MarkovModel:
                 if w not in dictionary:
                     dictionary[w] = 0
                 dictionary[w] += 1
-        L = sorted([(w.dictionary[w]) for w in dictionary], key = lambda x:x[1], reverse=True)
+        L = sorted([(w, dictionary[w]) for w in dictionary], key = lambda x:x[1], reverse=True)
         if limit > len(L): limit = len(L)
         mono = {w:c for (w, c) in L[:limit]}
         sumUnk = sum(c for (w, c) in L[limit:])

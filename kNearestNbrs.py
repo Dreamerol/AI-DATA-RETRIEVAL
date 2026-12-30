@@ -1,9 +1,10 @@
 
 # upr 7
+import numpy as np
 
 def naiveSeed(X, K):
     # we get the K centroids at random -> arange gets all the indexes and takes K of them
-    return X[np.random.choice(np.arange(X.shpae[0]), K)]
+    return X[np.random.choice(np.arange(X.shape[0]), K, replace=False)]
 
 def Kmeans(X, K, selectSeed, maxIter = 100, minRSSDelta = 1e-4):
     M = selectSeed(X, K) # it will have Kx[size_of_vector] -> each centroid is a vector
@@ -38,7 +39,7 @@ def Kmeans(X, K, selectSeed, maxIter = 100, minRSSDelta = 1e-4):
         # we can get R[[1, 3], [2, 4]] -> so the idea is to get these elements from the table with the row index from R
         # for the closest centroid for each column like R[[0, 1, 1], [0, 1, 2]] - the argmin/the indexes of the smallest els/ and just the column indexes
         RSS = np.sum(RS)
-        M = np.stack([ np.mean(X[np.where(W==k), axis=0]) for k in range(K)])
+        M = np.stack([ np.mean(X[np.where(W==k)], axis=0) for k in range(K)])
         iter += 1
 
     return M
@@ -49,7 +50,7 @@ def docVector(document, Embedding, word2ind):
     tf = np.zeros(len(word2ind))
     for w in document:
         if w in word2ind:
-            tf[worxd2ind[w]] += 1
+            tf[word2ind[w]] += 1
     return np.dot(tf, Embedding)
 
 def corpusEmbedding(corpus, Embedding, word2ind):

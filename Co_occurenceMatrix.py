@@ -1,10 +1,12 @@
+import numpy as np
 
 def extractDictionary(corpus, limit=7000):
     dictionary = {}
     for doc in corpus:
         for w in doc:
             if w not in dictionary:
-                dictionary[w] += 1
+                dictionary[w] = 0
+            dictionary[w] += 1
     L = sorted([(w, dictionary[w]) for w in dictionary], key = lambda x: x[1], reverse=True) 
     if limit > len(L): limit = len(L)
     words = [w for w,_ in L[:limit]]
