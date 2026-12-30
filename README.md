@@ -176,7 +176,29 @@ From transforming textual data into numerical representations to implementing cl
 
 ## 📚 Topics & Implementations
 
-### 🔹 01. Clustering & Document Representation
+### 🔹 01. Search & Ranking
+
+Finding documents by words and ordering them <br>
+by similarity to a query.
+
+**Document Indexing**
+- 📇 Inverted index: every word with the documents that contain it
+- 🔗 Intersection and union of document lists
+- 🌳 Trie for search by the beginning of a word
+
+**Similarity Ranking**
+- ⚖️ TF-IDF weights
+- 📐 Cosine similarity between a query and the documents
+- 🏅 The K most relevant documents
+
+
+
+
+<br>
+
+
+
+### 🔹 02. Clustering & Document Representation
 
 Exploring unsupervised learning and techniques for transforming <br>
 textual information into numerical vector representations.
@@ -196,6 +218,7 @@ textual information into numerical vector representations.
 - 🧩 Word embeddings
 - 📄 Document vector construction
 - 📚 Corpus embedding generation
+- 🔢 Co-occurrence matrix and Pointwise Mutual Information (PMI)
 
 
 
@@ -204,10 +227,15 @@ textual information into numerical vector representations.
 
 
 
-### 🔹 02. Classification & Optimization
+### 🔹 03. Classification & Optimization
 
 Implementing classification algorithms and understanding <br>
 the mathematical foundations behind model training.
+
+**Text Classification**
+- 📨 Bernoulli and Multinomial Naive Bayes
+- 🔍 Feature selection by frequency and Mutual Information
+- 📊 Confusion matrix, precision, recall and F1 score
 
 **Binary Classification**
 - 📈 Logistic Regression
@@ -229,6 +257,24 @@ the mathematical foundations behind model training.
 
 
 
+<br>
+
+
+
+### 🔹 04. Next-Word Prediction
+
+A language model that learns from sequences of words <br>
+and suggests how a sentence continues.
+
+**Markov Language Model**
+- 🔤 N-gram counts with a limited dictionary and unknown words
+- 🎚️ Interpolation between longer and shorter contexts
+- 💬 The most probable next words
+- 📏 Perplexity as a measure of quality
+
+
+
+
 
 <br>
 
@@ -241,6 +287,7 @@ the mathematical foundations behind model training.
 |---|---|
 | 🐍 Python | Core programming language |
 | 🔢 NumPy | Numerical computing and vectorized operations |
+| 📚 NLTK | Reading and tokenizing the text collection |
 
 
 
@@ -252,7 +299,8 @@ the mathematical foundations behind model training.
 ## 🎯 Learning Objectives
 
 - 🧠 Understand the mathematical foundations of machine learning algorithms.
-- ⚙️ Implement core algorithms from scratch.
+- ⚙️ Implement and understand core algorithms step by step.
+- 📇 Index, search and rank text documents.
 - 📊 Explore clustering and classification techniques.
 - 📝 Understand text representation and embedding methods.
 - 🔍 Work with vectors, matrices, broadcasting, and numerical operations.
@@ -267,7 +315,20 @@ the mathematical foundations behind model training.
 
 ## 📂 Repository Organization
 
-The repository is organized into separate branches, each covering specific exercises, algorithms, and machine learning concepts. 
+Each file covers one group of algorithms:
+
+| File | Content |
+|---|---|
+| `Trie.py` | Inverted index, document lists, search by the beginning of a word |
+| `similaritiesDocs.py` | Feature selection, TF-IDF index, cosine ranking |
+| `kNearestNbrs.py` | K-Means clustering, document vectors |
+| `Co_occurenceMatrix.py` | Co-occurrence matrix, PMI |
+| `BernoulliTrain.py` | Naive Bayes classifiers and their evaluation |
+| `CrossEntropy.py` | Logistic Regression, Softmax, Gradient Descent |
+| `MarkovModel.py` | N-gram language model, next-word prediction |
+
+The text collection used in the exercises is not part of the repository.
+
 Implementations are developed progressively, with an emphasis on understanding the underlying logic rather than relying <br>
 exclusively on pre-built machine learning libraries.
 
@@ -297,7 +358,7 @@ added progressively as the project evolves.
 Build a deeper understanding of intelligent systems by exploring the algorithms, <br>
 mathematics, and computational techniques that make them work.
 
-**Built with 🐍 Python & 🔢 NumPy.**
+**Built with 🐍 Python, 🔢 NumPy & 📚 NLTK.**
 
 
 ---
