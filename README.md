@@ -329,8 +329,7 @@ Each file covers one group of algorithms:
 
 The text collection used in the exercises is not part of the repository.
 
-Implementations are developed progressively, with an emphasis on understanding the underlying logic rather than relying <br>
-exclusively on pre-built machine learning libraries.
+Implementations are developed progressively, with an emphasis on understanding the underlying logic rather than relying exclusively on pre-built machine learning libraries.
 
 
 
