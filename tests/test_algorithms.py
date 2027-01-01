@@ -98,8 +98,32 @@ def test_markov_model_basic_flow():
     assert math.isfinite(logp)
     cont = model.bestContinuation(["<START>", "we", "like"], alpha=0.4, n=2)
     assert len(cont) <= 2
+    assert all(w not in {"<END>", "<UNK>", "<START>"} for w, _ in cont)
     pp = model.perplexity(corpus, alpha=0.4)
     assert pp > 0
+
+
+def test_markov_model_oov_and_boundaries():
+    corpus = [
+        ["<START>", "we", "like", "data", "<END>"],
+        ["<START>", "we", "like", "models", "<END>"],
+        ["<START>", "they", "like", "data", "<END>"],
+    ]
+    model = MarkovModel(corpus, K=3, dictionarLimit=10)
+    assert model.kgrams[tuple()].get("<UNK>", 0) > 0
+
+    oov = ["<START>", "we", "like", "unknownword", "<END>"]
+    logp = model.sentenceLogProbability(oov, alpha=0.4)
+    assert math.isfinite(logp)
+    pp = model.perplexity([oov], alpha=0.4)
+    assert math.isfinite(pp) and pp > 0
+
+    assert model.substituteUnknownWords(["one"]) == ["<UNK>"]
+    assert model.substituteUnknownWords([]) == []
+
+    cont = model.bestContinuation(["<START>", "we", "like"], alpha=0.4, n=5)
+    assert cont
+    assert all(w not in {"<END>", "<UNK>", "<START>"} for w, _ in cont)
 
 
 def test_nb_training_and_classification():
