@@ -1,0 +1,193 @@
+import math
+import random
+
+import numpy as np
+
+from BernoulliTrain import (
+    applyBernoulliNB,
+    applyBernoulliNB_faster,
+    applyBernoulliNB_slow,
+    applyMultinomialNB,
+    calcInitialProb,
+    splitData,
+    testClassifier,
+    trainBernoulliNB,
+    trainMultinomialNB,
+)
+from Co_occurenceMatrix import PMI_matrix, co_occurrence_matrix, extractDictionary
+from CrossEntropy import (
+    crossEntropyM,
+    crossEntropyS,
+    gradCrossEntropy,
+    gradCrossEntropyS,
+    gradientDescent,
+    sigmoid,
+    softmaxM,
+    softmaxV,
+)
+from MarkovModel import MarkovModel
+from Trie import ProgressBar, Trie, findDocsPreffix, intersect, intersectLists, union
+from kNearestNbrs import Kmeans, corpusEmbedding, docVector, naiveSeed
+from similaritiesDocs import cosineScore, createIndex, selectFeaturesByFrequency, selectFeaturesByMI
+
+
+class FakeCorpus:
+    def __init__(self, docs):
+        self.docs = docs
+        self._fileids = list(docs.keys())
+
+    def fileids(self):
+        return list(self._fileids)
+
+    def words(self, fileid):
+        return list(self.docs[fileid])
+
+
+def sample_docs():
+    return {
+        "sport/a.txt": ["football", "team", "goal", "win"],
+        "sport/b.txt": ["football", "match", "team", "play"],
+        "sport/c.txt": ["ball", "goal", "match", "win"],
+        "tech/d.txt": ["computer", "code", "data", "model"],
+        "tech/e.txt": ["python", "code", "model", "vector"],
+        "tech/f.txt": ["data", "vector", "python", "computer"],
+    }
+
+
+def sample_corpus():
+    docs = sample_docs()
+    return FakeCorpus(docs), list(docs.keys())
+
+
+def test_trie_and_index_helpers():
+    trie = Trie()
+    for word in ["team", "tech", "тест", "тема"]:
+        trie.addWord(word)
+    assert trie.inTrie("team")
+    assert not trie.inTrie("tea")
+    assert sorted(trie.getWordsFromPreffix("te")) == ["team", "tech"]
+
+    assert intersect([1, 2, 4], [2, 3, 4]) == [2, 4]
+    assert union([1, 3], [2, 3, 4]) == [1, 2, 3, 4]
+    assert intersectLists([[1, 2, 3], [2, 3, 4], [0, 2, 3]]) == [2, 3]
+
+    dictionary = {"team": [0, 1, 2], "tech": [2, 3], "тест": [5], "тема": [5, 6]}
+    result = findDocsPreffix(["te", "т"], trie, dictionary)
+    assert result == []
+
+
+def test_progress_bar_handles_small_counts():
+    pb = ProgressBar(barWidth=10)
+    pb.start(3)
+    for _ in range(3):
+        pb.tick()
+    pb.stop()
+    assert pb.period == 1
+
+
+def test_markov_model_basic_flow():
+    corpus = [
+        ["<START>", "we", "like", "data", "<END>"],
+        ["<START>", "we", "like", "models", "<END>"],
+        ["<START>", "they", "like", "data", "<END>"],
+    ]
+    model = MarkovModel(corpus, K=3, dictionarLimit=10)
+    p = model.prob("data", ("like",), alpha=0.4)
+    assert 0.0 <= p <= 1.0
+    logp = model.sentenceLogProbability(["<START>", "we", "like", "data", "<END>"], alpha=0.4)
+    assert math.isfinite(logp)
+    cont = model.bestContinuation(["<START>", "we", "like"], alpha=0.4, n=2)
+    assert len(cont) <= 2
+    pp = model.perplexity(corpus, alpha=0.4)
+    assert pp > 0
+
+
+def test_nb_training_and_classification():
+    docs, file_names = sample_corpus()
+    classes = ["sport", "tech"]
+    class_words = [[docs.words(f) for f in file_names if f.startswith(c + "/")] for c in classes]
+    test, train = splitData(class_words, testFraction=0.34)
+    cond_prob, prior, vocab = trainBernoulliNB(train)
+    initial = calcInitialProb(cond_prob)
+    pred = applyBernoulliNB(prior, cond_prob, initial, ["football", "goal"])
+    pred2 = applyBernoulliNB_faster(prior, cond_prob, ["football", "goal"], initial)
+    pred3 = applyBernoulliNB_slow(prior, cond_prob, ["football", "goal"])
+    assert pred in (0, 1)
+    assert pred == pred2 == pred3
+
+    cond_m, prior_m, _ = trainMultinomialNB(train)
+    pred_m = applyMultinomialNB(prior_m, cond_m, ["computer", "code"])
+    assert pred_m in (0, 1)
+
+    cm, precision, recall, P, R, F1 = testClassifier(test, lambda text: applyBernoulliNB(prior, cond_prob, initial, text))
+    assert len(cm) == 2 and len(cm[0]) == 2
+    assert 0.0 <= P <= 1.0 and 0.0 <= R <= 1.0 and 0.0 <= F1 <= 1.0
+
+
+def test_similarity_and_feature_selection():
+    docs, file_names = sample_corpus()
+    dictionary, lengths = createIndex(docs, file_names)
+    scores = cosineScore(["football", "goal"], 2, dictionary, lengths)
+    assert scores
+    assert scores[0][0] in range(len(file_names))
+
+    classes = ["sport", "tech"]
+    class_words = [[docs.words(f) for f in file_names if f.startswith(c + "/")] for c in classes]
+    _, train = splitData(class_words, testFraction=0.34)
+    _, _, V = trainBernoulliNB(train)
+    Nc = [len(c) for c in train]
+    freq = selectFeaturesByFrequency(V, 3)
+    mi = selectFeaturesByMI(Nc, V, 3)
+    assert len(freq) <= 3
+    assert len(mi) <= 3
+
+
+def test_cooccurrence_and_pmi():
+    corpus = [["a", "b", "c", "a"], ["b", "c", "c"]]
+    X, words, pos = co_occurrence_matrix(corpus, window_size=1, limit=10)
+    assert X.shape == (3, 3)
+    assert set(words) == {"a", "b", "c"}
+    pmi = PMI_matrix(X + 1)
+    assert pmi.shape == X.shape
+    assert np.all(np.isfinite(pmi))
+
+
+def test_cross_entropy_and_gradient_descent():
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(20, 3))
+    w_true = np.array([1.5, -2.0, 0.5])
+    y = (1 / (1 + np.exp(-(X @ w_true))) > 0.5).astype(float)
+    w0 = np.zeros(3)
+    b0 = 0.0
+    loss0 = crossEntropyS(X, y, w0, b0)
+    dw, db = gradCrossEntropyS(X, y, w0, b0)
+    assert dw.shape == (3,)
+    w, b, ce_list, tce_list = gradientDescent(X, y, X, y, w0, b0, crossEntropyS, gradCrossEntropyS, alpha=0.5)
+    assert crossEntropyS(X, y, w, b) <= loss0
+    assert len(ce_list) == len(tce_list) == 10
+
+    Y = (y > 0.5).astype(int)
+    W0 = np.zeros((3, 2))
+    b2 = np.zeros(2)
+    loss_m0 = crossEntropyM(X, Y, W0, b2)
+    dW, db2 = gradCrossEntropy(X, Y, W0, b2)
+    assert dW.shape == (3, 2)
+    assert db2.shape == (2,)
+    W, b2f, _, _ = gradientDescent(X, Y, X, Y, W0, b2, crossEntropyM, gradCrossEntropy, alpha=0.5)
+    assert crossEntropyM(X, Y, W, b2f) <= loss_m0
+
+
+def test_kmeans_and_embeddings():
+    rng = np.random.default_rng(1)
+    X = np.vstack([rng.normal(-2, 0.2, size=(10, 2)), rng.normal(2, 0.2, size=(10, 2))])
+    centers = Kmeans(X, 2, naiveSeed, maxIter=20)
+    assert centers.shape == (2, 2)
+    dist = np.linalg.norm(centers[0] - centers[1])
+    assert dist > 1.0
+
+    embedding = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]])
+    word2ind = {"cat": 0, "dog": 1, "pet": 2}
+    vec = docVector(["cat", "cat", "dog"], embedding, word2ind)
+    assert vec.shape == (2,)
+    emb = corpusEmbedding([["cat"], ["dog", "pet"]], embedding, word2ind)
+    assert emb.shape == (2, 2)
