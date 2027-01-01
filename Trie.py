@@ -1,16 +1,5 @@
-import nltk
+import os
 import sys
-from nltk.corpus import PlaintextCorpusReader
-import numpy as np
-
-corpus_root = './JOURNALISM.BG'
-nltk.data.path.append(corpus_root)
-myCorpus = PlaintextCorpusReader(corpus_root, '.*\\.txt')
-fileNames = myCorpus.fileids()
-
-# prints all the words in the passed file - myCorpus is an object for reading files using tokenization of the content
-print(myCorpus.words(fileNames[5]))
-print(len(myCorpus.fileids())) # prints the number of filesin the directory
 
 # print information from the documents
 def printDocsInfo(myCorpus, fileIds, docIDs):
@@ -21,8 +10,6 @@ def printDocsInfo(myCorpus, fileIds, docIDs):
             print(word, end=' ')
         print()
 
-printDocsInfo(myCorpus, fileNames, [5, 6])
-
 
 class ProgressBar:
     def __init__(self, barWidth = 55):
@@ -31,7 +18,7 @@ class ProgressBar:
 
     def start(self, count):
         self.item = 0
-        self.period = int(count / self.barWidth) # how much time to wait until next-
+        self.period = max(1, int(count / self.barWidth)) # how much time to wait until next-
                                                  # if we have one hundred docs for ten - then on each ten docs we display one -
         sys.stdout.write("[" + (" "  * self.barWidth) + "]")
         sys.stdout.flush() # flush displays the stuff in the buffer
@@ -46,34 +33,17 @@ class ProgressBar:
         sys.stdout.write("\r[" + ("-" * self.barWidth) + "]\n")
 
 
-bar = ProgressBar() # initializing an object to watch the progress
-bar.start(len(fileNames))
-
 '''
 INVERTED INDEX ALGORITHM - the idea is for each word in the document
 we write it to the dictionary as a key and write the documents IDs as values to that key
 for example the word 'water' : [5, 6] if we have seen it we add the next index in the end 
 of the list 'water' : [5, 6, 55], otherwise we add it as a new key -> 'water' : [55]
 '''
-dictionary = {}
-for docID, filename in enumerate(fileNames):
-    bar.tick()
-    text = myCorpus.words(filename)
-    for token in text:
-        if not token.isalnum():
-            continue
-        term = token.lower()
-        if term in dictionary:
-            indexes = dictionary[term]
-            if indexes[-1] < docID:
-                dictionary[term].append(docID)
-        else:
-            dictionary[term] = [docID]
-bar.stop()
 '''
 ALGORITHM FOR FINDING THE INTERSECTION OF WORDS LOCATIONS
 First we apply the intersection of two lists
 '''
+
 
 def intersect(list_one, list_two):
     l_one = 0
@@ -113,8 +83,8 @@ def union(list_one, list_two):
         answer.append(list_one[l_one])
         l_one += 1
     while l_two < len(list_two):
-            answer.append(list_two[l_two])
-            l_two += 1
+        answer.append(list_two[l_two])
+        l_two += 1
     return answer
 
 # here we pass multiple lists that we want to intersect
@@ -190,7 +160,40 @@ def findDocsPreffix(preffixes, trie, dictionary):
         items.append(listo)
     return intersectLists(items)
 
-dictionaryTrie = Trie()
-for term in dictionary:
-    dictionaryTrie.addWord(term)
-result = findDocsPreffix(['култур', 'обмен', 'теат'], dictionaryTrie, dictionary)
+if __name__ == "__main__":
+    import nltk
+    from nltk.corpus import PlaintextCorpusReader
+
+    corpus_root = sys.argv[1] if len(sys.argv) > 1 and os.path.isdir(sys.argv[1]) else './JOURNALISM.BG'
+    nltk.data.path.append(corpus_root)
+    myCorpus = PlaintextCorpusReader(corpus_root, '.*\\.txt')
+    fileNames = myCorpus.fileids()
+
+    # prints all the words in the passed file - myCorpus is an object for reading files using tokenization of the content
+    print(myCorpus.words(fileNames[5]))
+    print(len(myCorpus.fileids())) # prints the number of filesin the directory
+    printDocsInfo(myCorpus, fileNames, [5, 6])
+
+    bar = ProgressBar() # initializing an object to watch the progress
+    bar.start(len(fileNames))
+
+    dictionary = {}
+    for docID, filename in enumerate(fileNames):
+        bar.tick()
+        text = myCorpus.words(filename)
+        for token in text:
+            if not token.isalnum():
+                continue
+            term = token.lower()
+            if term in dictionary:
+                indexes = dictionary[term]
+                if indexes[-1] < docID:
+                    dictionary[term].append(docID)
+            else:
+                dictionary[term] = [docID]
+    bar.stop()
+
+    dictionaryTrie = Trie()
+    for term in dictionary:
+        dictionaryTrie.addWord(term)
+    result = findDocsPreffix(['култур', 'обмен', 'теат'], dictionaryTrie, dictionary)

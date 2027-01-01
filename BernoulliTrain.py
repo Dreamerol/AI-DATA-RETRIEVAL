@@ -1,16 +1,7 @@
-
 import math
-classesSet = set([file[:file.find('/')] for file in fileNames])
-for c in classesSet:
-    count = 0
-    for file in fileNames:
-        if file.startswith(c):
-            count += 1
-    print(f"Class {c}    {count}")
-
-classWords = [[myCorpus.words(file) for file in fileNames if file.startswith(c)] for c in classesSet]
-
 import random
+
+
 def splitData(classWords, testFraction = 0.1):
     testData = []
     trainData = []
@@ -23,7 +14,6 @@ def splitData(classWords, testFraction = 0.1):
         trainData.append(classList[testCount:])
     return testData, trainData
 
-test, train = splitData(classWords)
 
 def trainBernoulliNB(train):
     N = sum(len(classList) for classList in train) 
@@ -165,8 +155,23 @@ def testClassifier(test, gamma):
     F_one = 2*R*P/(P + R)
     return confusionMatrix, precision, recall, P, R, F_one
 
-condProb, priorB, V = trainBernoulliNB(train)
-initialCondProb = calcInitialProb(condProb)
+if __name__ == "__main__":
+    if all(name in globals() for name in ("myCorpus", "fileNames")):
+        classesSet = set([file[:file.find('/')] for file in fileNames])
+        for c in classesSet:
+            count = 0
+            for file in fileNames:
+                if file.startswith(c):
+                    count += 1
+            print(f"Class {c}    {count}")
 
-gamma = lambda text : applyBernoulliNB(priorB, condProb,initialCondProb, text)
-confusionMatrix, precision, recall, P, R, F_one = testClassifier(test, gamma)
+        classWords = [[myCorpus.words(file) for file in fileNames if file.startswith(c)] for c in classesSet]
+        test, train = splitData(classWords)
+
+        condProb, priorB, V = trainBernoulliNB(train)
+        initialCondProb = calcInitialProb(condProb)
+
+        gamma = lambda text : applyBernoulliNB(priorB, condProb,initialCondProb, text)
+        confusionMatrix, precision, recall, P, R, F_one = testClassifier(test, gamma)
+    else:
+        print("За стартиране заредете първо myCorpus и fileNames (пуснете Trie.py в същата сесия).")

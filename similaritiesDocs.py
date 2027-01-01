@@ -52,8 +52,6 @@ def selectFeaturesByMI(Nc, V, count):
         if len(result) == count: break
     return result
 
-Nc = [len(classList) for classList in train]
-highestMIwords = selectFeaturesByMI(Nc ,V, 5)
 
 def createIndex(myCorpus, fileNames):
     dictionary = {}
@@ -84,7 +82,6 @@ def createIndex(myCorpus, fileNames):
         lengths[docID] = math.sqrt(lengths[docID]) # the lengths gives us the magnitude of the vector - that tells us how important each word to that vector is
     return dictionary, lengths
 
-dictionary, lengths = createIndex(myCorpus, fileNames)
 
 def cosineScore(query, K, dictionary, lengths):
     N = len(lengths)
@@ -104,3 +101,11 @@ def cosineScore(query, K, dictionary, lengths):
         scores[docID] = scores[docID]/lengths[docID]
     result = sorted([(docID, scores[docID]) for docID in scores], key = lambda x: x[1], reverse=True)
     return result[:K] # returns the Kth most relevat documents to the query the list of words we search for
+
+if __name__ == "__main__":
+    if all(name in globals() for name in ("train", "V", "myCorpus", "fileNames")):
+        Nc = [len(classList) for classList in train]
+        highestMIwords = selectFeaturesByMI(Nc ,V, 5)
+        dictionary, lengths = createIndex(myCorpus, fileNames)
+    else:
+        print("Пуснете първо Trie.py и BernoulliTrain.py в същата сесия, за да има train, V, myCorpus и fileNames.")
