@@ -26,7 +26,15 @@ from CrossEntropy import (
     softmaxV,
 )
 from MarkovModel import MarkovModel
-from Trie import ProgressBar, Trie, findDocsPreffix, intersect, intersectLists, union
+from Trie import (
+    ProgressBar,
+    Trie,
+    findDocsPreffix,
+    findWordsIntersection,
+    intersect,
+    intersectLists,
+    union,
+)
 from kNearestNbrs import Kmeans, corpusEmbedding, docVector, naiveSeed
 from similaritiesDocs import cosineScore, createIndex, selectFeaturesByFrequency, selectFeaturesByMI
 
@@ -215,3 +223,48 @@ def test_kmeans_and_embeddings():
     assert vec.shape == (2,)
     emb = corpusEmbedding([["cat"], ["dog", "pet"]], embedding, word2ind)
     assert emb.shape == (2, 2)
+
+
+def test_trie_empty_and_missing_guards():
+    trie = Trie()
+    dictionary = {"a": [1, 2], "b": [2, 3]}
+    assert findWordsIntersection(dictionary, ["missing", "a"]) == []
+    assert intersectLists([]) == []
+    assert findDocsPreffix([], trie, dictionary) == []
+    trie.addWord("apple")
+    assert findDocsPreffix(["app"], trie, {"apple": [0, 1]}) == [0, 1]
+
+
+def test_similarity_guards_and_case_insensitive():
+    docs = FakeCorpus({"1.txt": ["Hello", "World"], "2.txt": ["Hello", "World"]})
+    dictionary, lengths = createIndex(docs, docs.fileids())
+    # both docs contain every token -> idf = 0 -> lengths = 0
+    assert lengths == [0.0, 0.0]
+    assert cosineScore(["hello"], 2, dictionary, lengths) == []
+
+    vocab = {"a": [1, 2]}
+    assert selectFeaturesByFrequency(vocab, 0) == set()
+    assert selectFeaturesByMI([3, 4], vocab, 0) == set()
+
+
+def test_cross_entropy_numerically_stable_and_no_mutation():
+    logits = np.array([[1000.0, 1001.0, 999.0], [-1000.0, 0.0, 1000.0]])
+    probs = softmaxM(logits)
+    assert np.all(np.isfinite(probs))
+    assert np.allclose(probs.sum(axis=1), 1.0)
+    assert np.all(np.isfinite(softmaxV(logits[0])))
+
+    X = np.array([[1.0, 2.0], [3.0, 4.0]])
+    y = np.array([1.0, 0.0])
+    w0 = np.array([1000.0, -1000.0])
+    b0 = 1000.0
+    ce = crossEntropyS(X, y, w0, b0)
+    assert np.isfinite(ce)
+
+    W0 = np.zeros((2, 3))
+    bb0 = np.zeros(3)
+    w_in = W0.copy()
+    b_in = bb0.copy()
+    gradientDescent(X, np.array([0, 1]), X, np.array([0, 1]), W0, bb0, crossEntropyM, gradCrossEntropy, alpha=0.1)
+    assert np.array_equal(W0, w_in)
+    assert np.array_equal(bb0, b_in)
