@@ -233,3 +233,15 @@ def test_trie_empty_and_missing_guards():
     assert findDocsPreffix([], trie, dictionary) == []
     trie.addWord("apple")
     assert findDocsPreffix(["app"], trie, {"apple": [0, 1]}) == [0, 1]
+
+
+def test_similarity_guards_and_case_insensitive():
+    docs = FakeCorpus({"1.txt": ["Hello", "World"], "2.txt": ["Hello", "World"]})
+    dictionary, lengths = createIndex(docs, docs.fileids())
+    # both docs contain every token -> idf = 0 -> lengths = 0
+    assert lengths == [0.0, 0.0]
+    assert cosineScore(["hello"], 2, dictionary, lengths) == []
+
+    vocab = {"a": [1, 2]}
+    assert selectFeaturesByFrequency(vocab, 0) == set()
+    assert selectFeaturesByMI([3, 4], vocab, 0) == set()

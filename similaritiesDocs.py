@@ -1,12 +1,16 @@
 import math
 
 def selectFeaturesByFrequency(V, count):
+    if count <= 0:
+        return set()
     if count > len(V): count = len(V)
     VLen = [ (t, sum(V[t])) for t in V]
     VLenSorted = sorted(VLen, key = lambda x : x[1])
     return set([ x[0] for x in VLenSorted[-count:]])
 
 def selectFeaturesByMI(Nc, V, count):
+    if count <= 0 or not V:
+        return set()
     N = sum(Nc)
     Clists = []
     for c in range(len(Nc)):
@@ -87,18 +91,24 @@ def cosineScore(query, K, dictionary, lengths):
     N = len(lengths)
     scores = {}
     for term in query:
+        term = term.lower()
         if term not in dictionary: continue
         (postings, tf) = dictionary[term]
         df_t = len(postings)
+        if df_t == 0 or N == 0:
+            continue
         idf_t = math.log(N/df_t)
-        w_tq = 1
-        # w_tq = idf_t    
+        w_tq = idf_t
         for i, docID in enumerate(postings):
             w_td = math.log(1 + tf[i]) * idf_t
             if docID not in scores: scores[docID]=0
             scores[docID] += w_tq * w_td
-    for docID in scores:
-        scores[docID] = scores[docID]/lengths[docID]
+    for docID in list(scores.keys()):
+        denom = lengths[docID] if docID < len(lengths) else 0.0
+        if denom == 0.0:
+            del scores[docID]
+            continue
+        scores[docID] = scores[docID]/denom
     result = sorted([(docID, scores[docID]) for docID in scores], key = lambda x: x[1], reverse=True)
     return result[:K] # returns the Kth most relevat documents to the query the list of words we search for
 
