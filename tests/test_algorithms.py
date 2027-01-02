@@ -310,3 +310,42 @@ def test_naive_bayes_feature_and_empty_guards():
     cp_m, pr_m, _ = trainMultinomialNB([[], []])
     assert applyMultinomialNB(pr_m, cp_m, ["good"]) == 0
     assert calcInitialProb({}) == []
+
+
+def test_pmi_zero_rows_and_limits():
+    import warnings
+
+    corpus = [["a", "b", "a"], ["b", "a"], ["c"]]
+    X, words, pos = co_occurrence_matrix(corpus, window_size=1, limit=10)
+    assert X.shape == (3, 3)
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+
+        pmi = PMI_matrix(X)
+        assert pmi.shape == X.shape
+        assert np.all(np.isfinite(pmi))
+
+        neg_c = np.array([[100.0, 1.0], [1.0, 100.0]])
+        neg_pmi = PMI_matrix(neg_c)
+        assert neg_pmi[0, 1] < 0.0
+        assert np.all(np.isfinite(neg_pmi))
+
+        pmi_zero = PMI_matrix(np.zeros((3, 3)))
+        assert np.all(np.isfinite(pmi_zero)) and np.all(pmi_zero == 0.0)
+
+        sparse_c = np.array([[2.0, 0.0], [0.0, 0.0]])
+        pmi_sparse = PMI_matrix(sparse_c)
+        assert np.all(np.isfinite(pmi_sparse))
+        assert np.all(pmi_sparse == 0.0)
+
+        zero_row_c = np.array([[2.0, 1.0], [0.0, 0.0]])
+        pmi_zero_row = PMI_matrix(zero_row_c)
+        assert np.all(np.isfinite(pmi_zero_row))
+        assert np.all(pmi_zero_row[1, :] == 0.0) and np.all(pmi_zero_row[:, 1] == 0.0)
+
+        assert PMI_matrix(np.zeros((0, 0))).shape == (0, 0)
+        assert PMI_matrix(np.zeros((0, 2))).shape == (0, 2)
+
+        assert extractDictionary(corpus, limit=0) == ([], {})
+        assert extractDictionary(corpus, limit=-3) == ([], {})
