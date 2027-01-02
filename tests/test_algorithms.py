@@ -349,3 +349,29 @@ def test_pmi_zero_rows_and_limits():
 
         assert extractDictionary(corpus, limit=0) == ([], {})
         assert extractDictionary(corpus, limit=-3) == ([], {})
+
+
+def test_kmeans_limits_empty_clusters_and_empty_corpus():
+    X = np.array([[0.0, 0.0], [1.0, 1.0], [10.0, 0.0]])
+    seed_fn = lambda data, k: data[:k]
+    c0 = Kmeans(X, 2, seed_fn, maxIter=0)
+    assert np.allclose(c0, X[:2])
+    c1 = Kmeans(X, 2, seed_fn, maxIter=1)
+    assert not np.allclose(c1, X[:2])
+
+    dup_X = np.array([[0.0, 0.0], [0.0, 0.0], [10.0, 0.0]])
+    dup_snapshot = dup_X.copy()
+    dup_seed = lambda data, k: data[[0, 0, 2]]
+    dup_centers = Kmeans(dup_X, 3, dup_seed, maxIter=10)
+    assert dup_centers.shape == (3, 2)
+    assert np.all(np.isfinite(dup_centers))
+    assert np.array_equal(dup_X, dup_snapshot)
+
+    with np.testing.assert_raises(ValueError):
+        Kmeans(X, 4, naiveSeed, maxIter=5)
+    with np.testing.assert_raises(ValueError):
+        Kmeans(X, 0, naiveSeed, maxIter=5)
+
+    embedding = np.array([[1.0, 0.0], [0.0, 1.0]])
+    word2ind = {"cat": 0, "dog": 1}
+    assert corpusEmbedding([], embedding, word2ind).shape == (0, 2)
