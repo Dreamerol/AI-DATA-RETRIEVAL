@@ -268,3 +268,45 @@ def test_cross_entropy_numerically_stable_and_no_mutation():
     gradientDescent(X, np.array([0, 1]), X, np.array([0, 1]), W0, bb0, crossEntropyM, gradCrossEntropy, alpha=0.1)
     assert np.array_equal(W0, w_in)
     assert np.array_equal(bb0, b_in)
+
+
+def test_naive_bayes_feature_and_empty_guards():
+    cond_prob = {"a": [0.5, 0.5], "b": [0.99, 0.01]}
+    prior = [0.5, 0.5]
+    init = calcInitialProb(cond_prob)
+    assert applyBernoulliNB(prior, cond_prob, init, [], features={"a"}) == 0
+    assert applyBernoulliNB_faster(prior, cond_prob, [], init, features={"a"}) == 0
+    assert applyBernoulliNB_slow(prior, cond_prob, [], features={"a"}) == 0
+
+    prior_skew = [0.4, 0.6]
+    assert applyBernoulliNB(prior_skew, cond_prob, init, ["b"], features=set()) == 1
+    assert applyBernoulliNB_faster(prior_skew, cond_prob, ["b"], init, features=set()) == 1
+    assert applyBernoulliNB_slow(prior_skew, cond_prob, ["b"], features=set()) == 1
+
+    cp2 = {"a": [0.1, 0.9], "b": [0.99, 0.01]}
+    assert applyBernoulliNB_slow([0.5, 0.5], cp2, ["a", "b"], features={"a"}) == 1
+
+    class_words = [["a", "b"], ["c", "d"]]
+    snapshot = [list(w) for w in class_words]
+    test_data, train_data = splitData(class_words, testFraction=0.34)
+    assert class_words == snapshot
+    assert all(len(t) == 1 for t in test_data) and all(len(t) == 1 for t in train_data)
+    empty_test, empty_train = splitData([["only"]], testFraction=0.34)
+    assert empty_test == [[]] and empty_train == [["only"]]
+
+    cm, precision, recall, P, R, F1 = testClassifier([[], []], lambda t: 0)
+    assert P == 0.0 and R == 0.0 and F1 == 0.0 and precision == [0.0, 0.0]
+
+    cp_e, pr_e, _ = trainBernoulliNB([[["good", "movie"]], []])
+    init_e = calcInitialProb(cp_e)
+    assert pr_e == [1.0, 0.0]
+    assert applyBernoulliNB(pr_e, cp_e, init_e, ["good"]) == 0
+    assert applyBernoulliNB_faster(pr_e, cp_e, ["good"], init_e) == 0
+    assert applyBernoulliNB_slow(pr_e, cp_e, ["good"]) == 0
+
+    cp_0, pr_0, _ = trainBernoulliNB([[], []])
+    assert pr_0 == [0.0, 0.0]
+    assert applyBernoulliNB(pr_0, cp_0, calcInitialProb(cp_0), ["good"]) == 0
+    cp_m, pr_m, _ = trainMultinomialNB([[], []])
+    assert applyMultinomialNB(pr_m, cp_m, ["good"]) == 0
+    assert calcInitialProb({}) == []
