@@ -245,3 +245,26 @@ def test_similarity_guards_and_case_insensitive():
     vocab = {"a": [1, 2]}
     assert selectFeaturesByFrequency(vocab, 0) == set()
     assert selectFeaturesByMI([3, 4], vocab, 0) == set()
+
+
+def test_cross_entropy_numerically_stable_and_no_mutation():
+    logits = np.array([[1000.0, 1001.0, 999.0], [-1000.0, 0.0, 1000.0]])
+    probs = softmaxM(logits)
+    assert np.all(np.isfinite(probs))
+    assert np.allclose(probs.sum(axis=1), 1.0)
+    assert np.all(np.isfinite(softmaxV(logits[0])))
+
+    X = np.array([[1.0, 2.0], [3.0, 4.0]])
+    y = np.array([1.0, 0.0])
+    w0 = np.array([1000.0, -1000.0])
+    b0 = 1000.0
+    ce = crossEntropyS(X, y, w0, b0)
+    assert np.isfinite(ce)
+
+    W0 = np.zeros((2, 3))
+    bb0 = np.zeros(3)
+    w_in = W0.copy()
+    b_in = bb0.copy()
+    gradientDescent(X, np.array([0, 1]), X, np.array([0, 1]), W0, bb0, crossEntropyM, gradCrossEntropy, alpha=0.1)
+    assert np.array_equal(W0, w_in)
+    assert np.array_equal(bb0, b_in)
