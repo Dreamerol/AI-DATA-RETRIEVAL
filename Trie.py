@@ -89,6 +89,8 @@ def union(list_one, list_two):
 
 # here we pass multiple lists that we want to intersect
 def intersectLists(Lists):
+    if not Lists:
+        return []
     finalLists = sorted(Lists, key = lambda x: len(x))
     '''
      we need to sort the lists by len to decrease the computational time 
@@ -103,7 +105,7 @@ def intersectLists(Lists):
 
 # in that function we pass the words we want to intersect the documentIDs
 def findWordsIntersection(dictionary, words):
-    indexes = [dictionary[word] for word in words] # getting the docIDs lists for each word
+    indexes = [dictionary.get(word, []) for word in words] # getting the docIDs lists for each word
     return intersectLists(indexes)
 
 class Trie:
@@ -152,11 +154,13 @@ class Trie:
         return [preffix + word for word in self.getWordsFromState(s)]
 
 def findDocsPreffix(preffixes, trie, dictionary):
+    if not preffixes:
+        return []
     items = []
     for pr in preffixes:
         listo = []
         for term in trie.getWordsFromPreffix(pr):       
-            listo = union(listo, dictionary[term])
+            listo = union(listo, dictionary.get(term, []))
         items.append(listo)
     return intersectLists(items)
 
@@ -170,9 +174,12 @@ if __name__ == "__main__":
     fileNames = myCorpus.fileids()
 
     # prints all the words in the passed file - myCorpus is an object for reading files using tokenization of the content
-    print(myCorpus.words(fileNames[5]))
+    if len(fileNames) > 5:
+        print(myCorpus.words(fileNames[5]))
     print(len(myCorpus.fileids())) # prints the number of filesin the directory
-    printDocsInfo(myCorpus, fileNames, [5, 6])
+    sampleDocIDs = [i for i in [5, 6] if i < len(fileNames)]
+    if sampleDocIDs:
+        printDocsInfo(myCorpus, fileNames, sampleDocIDs)
 
     bar = ProgressBar() # initializing an object to watch the progress
     bar.start(len(fileNames))

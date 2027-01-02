@@ -26,7 +26,15 @@ from CrossEntropy import (
     softmaxV,
 )
 from MarkovModel import MarkovModel
-from Trie import ProgressBar, Trie, findDocsPreffix, intersect, intersectLists, union
+from Trie import (
+    ProgressBar,
+    Trie,
+    findDocsPreffix,
+    findWordsIntersection,
+    intersect,
+    intersectLists,
+    union,
+)
 from kNearestNbrs import Kmeans, corpusEmbedding, docVector, naiveSeed
 from similaritiesDocs import cosineScore, createIndex, selectFeaturesByFrequency, selectFeaturesByMI
 
@@ -215,3 +223,13 @@ def test_kmeans_and_embeddings():
     assert vec.shape == (2,)
     emb = corpusEmbedding([["cat"], ["dog", "pet"]], embedding, word2ind)
     assert emb.shape == (2, 2)
+
+
+def test_trie_empty_and_missing_guards():
+    trie = Trie()
+    dictionary = {"a": [1, 2], "b": [2, 3]}
+    assert findWordsIntersection(dictionary, ["missing", "a"]) == []
+    assert intersectLists([]) == []
+    assert findDocsPreffix([], trie, dictionary) == []
+    trie.addWord("apple")
+    assert findDocsPreffix(["app"], trie, {"apple": [0, 1]}) == [0, 1]
